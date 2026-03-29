@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOSH7 — 20 Lead Targets</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #2D5A27;
+    --lime: #B5D429;
+    --cream: #F5F0E8;
+    --sand: #E8DFD0;
+    --dark: #1A1A1A;
+    --muted: #7A7A6A;
+    --red: #C0392B;
+    --orange: #E08B3A;
+    --blue: #2E6DA4;
+    --purple: #6B3FA0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+    padding: 20px 16px 60px;
+  }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    padding: 24px 0 28px;
+    border-bottom: 2px solid var(--sand);
+    margin-bottom: 24px;
+  }
+
+  .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(24px, 6vw, 40px);
+    font-weight: 800;
+    color: var(--green);
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 300;
+  }
+
+  /* STATS STRIP */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .stat {
+    background: var(--green);
+    border-radius: 8px;
+    padding: 14px 10px;
+    text-align: center;
+    color: #fff;
+  }
+
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--lime);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    opacity: 0.7;
+    margin-top: 4px;
+    font-weight: 300;
+    letter-spacing: 0.5px;
+  }
+
+  /* FILTER BAR */
+  .filters {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .filter-btn {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1.5px solid var(--sand);
+    background: #fff;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .filter-btn.active, .filter-btn:hover {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+  }
+
+  /* LEAD CARD */
+  .leads-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .lead-card {
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1.5px solid var(--sand);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .lead-card:hover {
+    border-color: var(--lime);
+    box-shadow: 0 4px 20px rgba(45,90,39,0.08);
+  }
+
+  .lead-card.hidden { display: none; }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 16px 0;
+  }
+
+  .lead-number {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    padding-top: 3px;
+    min-width: 24px;
+  }
+
+  .lead-info { flex: 1; }
+
+  .lead-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--dark);
+    line-height: 1.3;
+    margin-bottom: 3px;
+  }
+
+  .lead-type {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 300;
+    margin-bottom: 8px;
+  }
+
+  .tags {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    text-transform: uppercase;
+  }
+
+  .tag-corp { background: #E8F0FB; color: var(--blue); }
+  .tag-health { background: #EEF5DC; color: var(--green); }
+  .tag-community { background: #F3EEF8; color: var(--purple); }
+  .tag-b2b { background: #FEF3E8; color: var(--orange); }
+  .tag-individual { background: #FDECEA; color: var(--red); }
+
+  .priority-badge {
+    flex-shrink: 0;
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+  }
+
+  .priority-hot { background: var(--green); color: var(--lime); }
+  .priority-warm { background: #FEF3E8; color: var(--orange); }
+  .priority-niche { background: #F3EEF8; color: var(--purple); }
+
+  .card-body {
+    padding: 12px 16px 16px;
+  }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+    margin-top: 10px;
+  }
+
+  .section-label:first-child { margin-top: 0; }
+
+  .section-content {
+    font-size: 13px;
+    color: var(--dark);
+    line-height: 1.55;
+  }
+
+  .problem { color: var(--red); font-size: 13px; line-height: 1.55; }
+  .opener { 
+    background: #F0F5E8; 
+    border-left: 3px solid var(--lime);
+    border-radius: 0 6px 6px 0;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--dark);
+    font-style: italic;
+    margin-top: 4px;
+    position: relative;
+  }
+
+  .copy-small {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    background: var(--green);
+    color: var(--lime);
+    border: none;
+    border-radius: 3px;
+    font-size: 9px;
+    font-weight: 700;
+    font-family: 'Syne', sans-serif;
+    letter-spacing: 1px;
+    padding: 2px 6px;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .opener:hover .copy-small { opacity: 1; }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--sand);
+    margin: 20px 0 16px;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--lime);
+    display: inline-block;
+  }
+
+  .strategy-block {
+    background: var(--green);
+    border-radius: 10px;
+    padding: 20px;
+    color: #fff;
+    margin-bottom: 0;
+  }
+
+  .strategy-block h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--lime);
+    margin-bottom: 14px;
+  }
+
+  .strategy-item {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .strategy-icon { font-size: 16px; flex-shrink: 0; }
+
+  .result-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">NOSH7 Sales Research · Ahmedabad</div>
+  <h1>20 High-Fit Lead Targets</h1>
+  <p class="subtitle">Satellite · Prahlad Nagar · Bodakdev — Healthy Meal Subscription</p>
+</header>
+
+<div class="stats">
+  <div class="stat"><div class="stat-num">20</div><div class="stat-label">Leads</div></div>
+  <div class="stat"><div class="stat-num">8</div><div class="stat-label">Hot</div></div>
+  <div class="stat"><div class="stat-num">7</div><div class="stat-label">Warm</div></div>
+  <div class="stat"><div class="stat-num">5</div><div class="stat-label">B2B/Partner</div></div>
+</div>
+
+<div class="filters">
+  <button class="filter-btn active" onclick="filterLeads('all', this)">All 20</button>
+  <button class="filter-btn" onclick="filterLeads('hot', this)">🔥 Hot</button>
+  <button class="filter-btn" onclick="filterLeads('warm', this)">🌤 Warm</button>
+  <button class="filter-btn" onclick="filterLeads('niche', this)">💡 Niche/B2B</button>
+  <button class="filter-btn" onclick="filterLeads('corp', this)">🏢 Corporate</button>
+  <button class="filter-btn" onclick="filterLeads('health', this)">💚 Health</button>
+  <button class="filter-btn" onclick="filterLeads('community', this)">👥 Community</button>
+</div>
+
+<div class="result-count" id="resultCount">Showing 20 leads</div>
+
+<div class="leads-grid" id="leadsGrid"></div>
+
+<hr class="divider">
+<div class="strategy-block">
+  <h3>📋 Outreach Strategy — Daily Action Plan</h3>
+  <div class="strategy-item"><span class="strategy-icon">1️⃣</span><span><strong>B2B first, individuals second.</strong> One corporate subscription deal = 10–20 individual subscribers. Start with HR contacts at IT companies — they're always looking for employee wellness perks.</span></div>
+  <div class="strategy-item"><span class="strategy-icon">2️⃣</span><span><strong>Partner, don't just sell.</strong> Gym owners and yoga studios can refer their members in exchange for a commission or co-marketing. This is channel leverage — each partner brings you a pipeline.</span></div>
+  <div class="strategy-item"><span class="strategy-icon">3️⃣</span><span><strong>Target the problem, not the product.</strong> Nobody wants "a salad." They want to stop eating junk at lunch, stay on track after gym, or manage their sugar. Lead with the pain in your outreach.</span></div>
+  <div class="strategy-item"><span class="strategy-icon">4️⃣</span><span><strong>Volume: apply the 1% rule.</strong> Expect to reach 200 to convert 2. These 20 leads are the starting list — each category should be expanded to 20+ contacts for a realistic pipeline.</span></div>
+</div>
+
+<script>
+const leads = [
+  // HOT — CORPORATE
+  {
+    id: 1,
+    name: "IT Companies in Prahlad Nagar Corporate Hub",
+    type: "Corporate Offices — Bodakdev / Prahlad Nagar",
+    category: ["hot","corp"],
+    priority: "hot",
+    examples: "Gateway Technolabs, AIS Technolabs, TRooInbound, Mxicoders, Meditab Softwares (Bodakdev/Prahlad Nagar)",
+    fit: "Desk-bound professionals skipping proper meals, defaulting to biryani on Zomato. High income, health aware, time poor. The SG Highway corridor has 50+ IT offices in your delivery zone.",
+    problem: "Developers and PMs eat irregularly — skip lunch or order heavy oily food. Consistent healthy eating is nearly impossible without a delivered solution.",
+    opener: "Hi [Name], we run NOSH7 — fresh salad subscriptions delivered daily to offices in Prahlad Nagar & Bodakdev. A few IT teams have started using us as an unofficial office health perk. Can I share our office plan?"
+  },
+  {
+    id: 2,
+    name: "Co-working Spaces (Awfis, DevX, Opulence, Sprint)",
+    type: "Co-working Spaces — Prahlad Nagar, SG Highway, Satellite",
+    category: ["hot","corp","b2b"],
+    priority: "hot",
+    examples: "Awfis (Ahmedabad), DevX Vastrapur, Opulence Privilon (Prahlad Nagar), Sprint (Satellite Rd, Nehru Nagar)",
+    fit: "Freelancers and startup founders at co-working spaces often skip meals or rely on vending machines and nearby fast food. Co-working operators want to add member benefits.",
+    problem: "No in-house canteen. Members order Zomato or skip lunch entirely. A visible healthy food subscription improves the co-working brand.",
+    opener: "Hi [Name], we offer a salad subscription for co-working members — daily delivery, no minimum order size. A few spaces in Ahmedabad have started this as a member wellness add-on. Open to a quick chat?"
+  },
+  {
+    id: 3,
+    name: "Blackk Traxx Gym (Satellite, near SG Highway)",
+    type: "Premium Gym — Satellite",
+    category: ["hot","health","b2b"],
+    priority: "hot",
+    examples: "Blackk Traxx – The Fittnasium, Satellite near Prahlad Nagar",
+    fit: "Premium gym with health-conscious members. Their members are paying ₹3k-8k/month for fitness — ideal NOSH7 profile. Partnership makes NOSH7 a natural post-workout nutrition solution.",
+    problem: "Members work hard in the gym but eat poorly outside. No in-gym food solution for post-workout nutrition.",
+    opener: "Hi [Name], we supply fresh high-protein salads to gym members in Satellite area. Would love to explore a referral tie-up — your members get a nutrition plan that matches their training. Can we meet?"
+  },
+  {
+    id: 4,
+    name: "Plus Fitness 24/7 Bodakdev",
+    type: "Chain Gym — Bodakdev",
+    category: ["hot","health","b2b"],
+    priority: "hot",
+    examples: "Plus Fitness Bodakdev (serves Satellite, Prahlad Nagar, Jodhpur Tekra catchment)",
+    fit: "Large member base across the exact NOSH7 delivery zone. Franchise chain — so there's an operator who decides. Members are health-conscious by definition.",
+    problem: "No nutrition offering. Members struggle to eat clean after gym. Operator has no food revenue stream.",
+    opener: "Hi, we're NOSH7 — salad delivery subscriptions for Bodakdev area. We'd love to offer your gym members a post-workout meal plan. Could work as a referral revenue share for the gym too."
+  },
+  {
+    id: 5,
+    name: "Plutus Fitness & Gym (Prahlad Nagar)",
+    type: "Local Premium Gym — Prahlad Nagar",
+    category: ["hot","health","b2b"],
+    priority: "hot",
+    examples: "Prahlad Nagar area gym with cardio, strength, trainers",
+    fit: "Local gym with engaged fitness community in the heart of the delivery zone. Trainer referrals are high-trust endorsements that convert well.",
+    problem: "Members want diet support but gym doesn't provide nutrition service. Trainers can't recommend a specific healthy meal option.",
+    opener: "Hi [Trainer/Owner name], your members trust your advice on fitness — we'd love to be the meal option you recommend. Clean salads, delivered daily, no oil. Happy to offer your members a trial week?"
+  },
+  {
+    id: 6,
+    name: "Infinity Fitness (Bodakdev)",
+    type: "Fitness Centre — Bodakdev",
+    category: ["hot","health","b2b"],
+    priority: "hot",
+    examples: "Infinity Fitness, B-202/203 Shilp Aaron, Sindhu Bhavan Road, Bodakdev",
+    fit: "State-of-the-art facility in the core delivery zone. Members are upscale — same demographic that pays for quality food subscriptions.",
+    problem: "No nutrition partnership. Members who workout hard often undo progress with poor post-gym meals.",
+    opener: "Hi, NOSH7 here — we do healthy salad subscriptions for Bodakdev. Wanted to explore a gym-nutrition partnership with Infinity Fitness. Our customers overlap perfectly with your members."
+  },
+  {
+    id: 7,
+    name: "Shalby Multi-Specialty Hospital (Near Prahlad Nagar)",
+    type: "Hospital — Medical Staff & Outpatients",
+    category: ["hot","health"],
+    priority: "hot",
+    examples: "Shalby Hospital, SG Highway near Prahlad Nagar",
+    fit: "Doctors, nurses, and administrative staff work long hours with limited healthy food options. Diabetic and post-op outpatients are an ideal no-sugar, low-cal salad customer.",
+    problem: "Hospital canteen food is poor quality. Medical staff skip meals or eat junk. Patients with dietary restrictions have no home delivery solution.",
+    opener: "Hi, we supply fresh salads to healthcare professionals in the Prahlad Nagar area — no oil, low-calorie, subscription-based. Would be glad to set up a trial for your staff. Is there someone in HR or admin I can reach?"
+  },
+  {
+    id: 8,
+    name: "Apollo Hospitals City Centre (Near Prahlad Nagar)",
+    type: "Hospital — Staff & Patient Families",
+    category: ["hot","health"],
+    priority: "hot",
+    examples: "Apollo Hospitals, Ahmedabad",
+    fit: "Large staff population, health-aware. Patient families staying nearby need healthy meal options. Doctors are high-income and subscribe when the concept resonates.",
+    problem: "Hospital food is institutional quality. Staff and patient families want clean food but have limited options near the hospital.",
+    opener: "Hi, we run NOSH7 — daily salad deliveries for professionals in Prahlad Nagar and nearby areas. We've had interest from hospital staff who want clean, no-oil meals during long shifts. Would love to share our menu."
+  },
+  // WARM — INDIVIDUALS/COMMUNITY
+  {
+    id: 9,
+    name: "Gyanish Yoga & Wellness (Prahlad Nagar)",
+    type: "Yoga Studio — 3 Branches, Ahmedabad",
+    category: ["warm","health","community","b2b"],
+    priority: "warm",
+    examples: "Gyanish Yoga & Wellness, Prahlad Nagar — corporate yoga workshops, school camps",
+    fit: "Yoga students actively pursue healthy lifestyles. The studio already has corporate relationships (workshops at banks, offices, army). Referral into their network is high-value.",
+    problem: "Yoga students eat mindfully but have no convenient healthy meal delivery option recommended by their trusted teacher.",
+    opener: "Hi [Name], we noticed Gyanish runs wellness programs for corporates. We run NOSH7 — salad subscriptions in the Prahlad Nagar area. Could be a great wellness bundle for your corporate clients. Open to a call?"
+  },
+  {
+    id: 10,
+    name: "Women's Fitness Studios (Prahlad Nagar / Satellite)",
+    type: "Women-Only Fitness / Zumba / Pilates Studios",
+    category: ["warm","health","community"],
+    priority: "warm",
+    examples: "Gympik-listed women-only studios in Prahlad Nagar, Satellite — Zumba, Pilates, Crossfit for women",
+    fit: "Women-only studios attract members who are very health-aware and actively trying to lose weight or tone up. They are highly likely to subscribe to a clean-eating meal plan.",
+    problem: "Fitness-focused women often struggle with clean meal planning at home due to family cooking constraints (ghee-heavy Gujarati food, no control over what's cooked).",
+    opener: "Hi, we run a salad subscription for women in Satellite and Prahlad Nagar — fresh, no oil, tailored for fitness goals. Would love to offer your members a free trial week. Can we connect?"
+  },
+  {
+    id: 11,
+    name: "Diabetic & Lifestyle Disease Patients (Referral via Dietitians)",
+    type: "Individual — Chronic Condition Management",
+    category: ["warm","health"],
+    priority: "warm",
+    examples: "Dietitians and endocrinologists near Satellite, SG Highway",
+    fit: "Ahmedabad has very high diabetes prevalence. NOSH7's no-sugar juices and low-GI salads are a natural fit. A single dietitian referral partnership can generate 5-10 subscribers.",
+    problem: "Diabetic patients are told to eat low-GI food but have no reliable, convenient, no-sugar meal delivery they can trust.",
+    opener: "Hi [Dietitian name], we operate NOSH7 — clean salad subscriptions with no sugar, no oil. Many of your patients may benefit from our meal plan. Would you be open to recommending us to suitable patients in exchange for a referral fee?"
+  },
+  {
+    id: 12,
+    name: "Young Working Professionals in PG/Flats (Satellite, Bodakdev)",
+    type: "Individual — Work-from-Office Professionals",
+    category: ["warm","individual"],
+    priority: "warm",
+    examples: "IT professionals and MNC employees renting in Prahlad Nagar, Satellite, Bodakdev areas",
+    fit: "Non-Gujarati migrants working in Ahmedabad live in PGs or small flats. They can't cook and are tired of ordering biryani. This is the easiest individual subscriber archetype.",
+    problem: "Cook or eat out — both are bad for health goals. No canteen, no tiffin service for healthy food. Zomato = oily restaurant food.",
+    opener: "Hey! If you're working in Satellite or Bodakdev and tired of ordering junk for lunch — we do fresh salad deliveries 6 days a week. ₹XX/day, subscription-based. Want to try a week?"
+  },
+  {
+    id: 13,
+    name: "New Mothers & Postpartum Women",
+    type: "Individual — Health-Recovery Segment",
+    category: ["warm","individual","community"],
+    priority: "warm",
+    examples: "New mothers in Satellite/Prahlad Nagar residential societies — Rita's Pregnancy 101 (Bodakdev) community",
+    fit: "Postpartum women are intensely focused on nutrition but can't cook. Families are willing to spend on quality food. Rita's Pregnancy 101 yoga studio in Bodakdev is an entry point.",
+    problem: "Home cooking is heavy on ghee and sugar. New mothers need clean, nutritious food but have zero time and energy to cook.",
+    opener: "Hi, we run NOSH7 — clean, fresh salads delivered daily. We've been speaking to new moms in the Satellite area who need healthy food but can't cook. Would a lighter salad subscription help you right now?"
+  },
+  {
+    id: 14,
+    name: "Employees at Zydus / DPS / International Schools (Staff)",
+    type: "School Staff — Educational Institutions",
+    category: ["warm","corp"],
+    priority: "warm",
+    examples: "Zydus School, DPS Ahmedabad, Ahmedabad International School — all near Prahlad Nagar",
+    fit: "Teachers and admin staff at premium schools often have a short lunch break with poor canteen options. Health-aware, stable income.",
+    problem: "School canteens serve student food — unhealthy for adults. Teachers skip proper meals or bring home-cooked food that they're tired of.",
+    opener: "Hi [Staff name], we deliver fresh salads to offices and schools in the Prahlad Nagar area. Many teachers subscribe for weekday lunches — healthy, delivered to school. Want to see the menu?"
+  },
+  {
+    id: 15,
+    name: "Residential Society WhatsApp Groups (Satellite, Prahlad Nagar)",
+    type: "Community — Residential Societies",
+    category: ["warm","community"],
+    priority: "warm",
+    examples: "Society groups in Titanium Heights, Safal Profitaire area, Prahlad Nagar Garden societies",
+    fit: "One post in a society group of 200 families can generate 5-15 leads in a day. Trusted peer endorsement drives conversion better than any ad.",
+    problem: "Household members want healthy food but the cook makes traditional Gujarati food. Subscription salads solve the 'guilt food' problem for health-conscious members.",
+    opener: "Hi neighbours! 🌿 We run NOSH7 — fresh salad subscriptions delivered daily in Satellite & Prahlad Nagar. No oil, no sugar, pure greens. Starting at ₹XX/day. Reply to this message or DM me for the menu."
+  },
+  // NICHE / B2B
+  {
+    id: 16,
+    name: "Meditab Softwares India (Iscon Mall / Bodakdev)",
+    type: "Healthcare IT Company — 100+ Employees",
+    category: ["niche","corp","b2b"],
+    priority: "niche",
+    examples: "Meditab Softwares India Pvt. Ltd., 410 Iscon Mall, Above Star India Bazar, Ahmedabad",
+    fit: "Healthcare IT company — employees are aware of wellness and health data. This is a high-affinity audience for health food. Company culture likely receptive to wellness initiatives.",
+    problem: "Tech employees eat at their desks. Meditab works in healthcare so employees think about health — but don't always eat healthy.",
+    opener: "Hi [HR Name], given Meditab works in healthcare, your team probably appreciates a healthy lunch option. We run NOSH7 — salad subscriptions for offices in Bodakdev. Can I send you a sample plan for your team?"
+  },
+  {
+    id: 17,
+    name: "Cybage Software (Prahlad Nagar)",
+    type: "Mid-Large IT Company — Corporate Wellness",
+    category: ["niche","corp","b2b"],
+    priority: "niche",
+    examples: "Cybage Software, Prahlad Nagar — global software products company",
+    fit: "Mid-to-large IT company with organised HR. Corporate wellness programs are a line item in their HR budget. Framing NOSH7 as an employee wellness perk unlocks this budget.",
+    problem: "Cafeteria food is subsidised but unhealthy. Health-conscious employees don't have a clean alternative for lunch.",
+    opener: "Hi [HR/Admin], I'm reaching out about adding a healthy salad subscription as an employee wellness perk. We work with IT teams in Prahlad Nagar — NOSH7 delivers fresh salads 6 days/week. Worth a quick 10-minute call?"
+  },
+  {
+    id: 18,
+    name: "Personal Trainers & Nutritionists (Freelance, SG Highway area)",
+    type: "Referral Partner — Fitness Professionals",
+    category: ["niche","health","b2b"],
+    priority: "niche",
+    examples: "Freelance PTs and dietitians listed on Gympik, Practo in Prahlad Nagar / Bodakdev",
+    fit: "Personal trainers recommend food to clients daily. A trusted recommendation from a PT converts immediately. Offer a 10-15% referral commission per subscription to align incentives.",
+    problem: "Trainers want to help clients eat right but have nothing specific to recommend locally. NOSH7 fills this gap.",
+    opener: "Hi [PT name], we run NOSH7 — healthy salad subscriptions in Bodakdev and Satellite. We'd love to partner with personal trainers and pay a referral fee for every client who subscribes. Would you be open to this?"
+  },
+  {
+    id: 19,
+    name: "Startup Founders & Remote Workers (LinkedIn, Prahlad Nagar)",
+    type: "Individual — Solopreneurs and Freelancers",
+    category: ["niche","individual","corp"],
+    priority: "niche",
+    examples: "Founders and remote workers at co-working hubs: Uncubate, Opulence, DevX Ahmedabad",
+    fit: "Startup founders are obsessed with productivity and optimising their day. Selling the subscription as 'removing one decision' (what to eat) is a strong hook for this audience.",
+    problem: "Founders work chaotically. Meals are skipped or impulse-ordered. They know they should eat better but meal planning is too much overhead.",
+    opener: "Hey [Name], noticed you work out of [co-working space]. We run NOSH7 — remove one daily decision: what to eat. Fresh salad, delivered, 6 days a week. Tried by a few founders in Prahlad Nagar. Want the menu?"
+  },
+  {
+    id: 20,
+    name: "NRI Families Returning to Ahmedabad",
+    type: "Individual — High-Income Health-Aware Families",
+    category: ["niche","individual","community"],
+    priority: "niche",
+    examples: "NRI families settled in Prahlad Nagar, Bodakdev, Satellite premium societies",
+    fit: "NRI families are used to salad culture abroad and find it hard to replicate in India. They have high disposable income and no hesitation about spending on quality food.",
+    problem: "They want the clean-eating habits from abroad but can't find a reliable local salad service. Home cooks make Gujarati food. They miss the variety.",
+    opener: "Hi [Name], we're NOSH7 — a salad subscription in Ahmedabad for people who want the clean-eating habits they had abroad. Fresh, no oil, customisable. Delivering in Satellite and Bodakdev. Want to see the menu?"
+  },
+];
+
+function renderLeads(filter = 'all') {
+  const grid = document.getElementById('leadsGrid');
+  grid.innerHTML = '';
+  let count = 0;
+
+  leads.forEach(lead => {
+    const show = filter === 'all' || lead.category.includes(filter);
+    if (!show) return;
+    count++;
+
+    const priorityLabels = { hot: '🔥 Hot', warm: '🌤 Warm', niche: '💡 Niche' };
+    const priorityClass = { hot: 'priority-hot', warm: 'priority-warm', niche: 'priority-niche' };
+
+    const tagMap = {
+      corp: ['tag-corp', '🏢 Corporate'],
+      health: ['tag-health', '💚 Health'],
+      community: ['tag-community', '👥 Community'],
+      b2b: ['tag-b2b', '🤝 B2B'],
+      individual: ['tag-individual', '👤 Individual'],
+      niche: ['', ''],
+      hot: ['',''],
+      warm: ['',''],
+    };
+
+    const displayTags = lead.category
+      .filter(c => !['hot','warm','niche'].includes(c))
+      .map(c => tagMap[c] ? `<span class="tag ${tagMap[c][0]}">${tagMap[c][1]}</span>` : '')
+      .join('');
+
+    grid.innerHTML += `
+      <div class="lead-card">
+        <div class="card-header">
+          <div class="lead-number">${String(lead.id).padStart(2,'0')}</div>
+          <div class="lead-info">
+            <div class="lead-name">${lead.name}</div>
+            <div class="lead-type">${lead.type}</div>
+            <div class="tags">${displayTags}</div>
+          </div>
+          <div class="priority-badge ${priorityClass[lead.priority]}">${priorityLabels[lead.priority]}</div>
+        </div>
+        <div class="card-body">
+          <div class="section-label">Examples</div>
+          <div class="section-content">${lead.examples}</div>
+
+          <div class="section-label">Why Good Fit</div>
+          <div class="section-content">${lead.fit}</div>
+
+          <div class="section-label">Their Problem</div>
+          <div class="problem">→ ${lead.problem}</div>
+
+          <div class="section-label">Opening Line (DM / Call)</div>
+          <div class="opener">${lead.opener}<button class="copy-small" onclick="copyOpener(this)">COPY</button></div>
+        </div>
+      </div>
+    `;
+  });
+
+  document.getElementById('resultCount').textContent = `Showing ${count} leads`;
+}
+
+function filterLeads(filter, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderLeads(filter);
+}
+
+function copyOpener(btn) {
+  const opener = btn.parentElement;
+  const text = opener.textContent.trim().replace('COPY', '').trim();
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'DONE ✓';
+    setTimeout(() => { btn.textContent = 'COPY'; }, 2000);
+  });
+}
+
+renderLeads();
+</script>
+</body>
+</html>

@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOSH7 Lead Qualifier</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #2D5A27;
+    --lime: #B5D429;
+    --cream: #F5F0E8;
+    --sand: #E8DFD0;
+    --dark: #1A1A1A;
+    --muted: #6B6B5E;
+    --red: #C0392B;
+    --orange: #E67E22;
+    --gold: #D4AC0D;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+    min-height: 100vh;
+    padding: 24px 16px 48px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--green);
+    color: var(--lime);
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 2px;
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(26px, 6vw, 42px);
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--green);
+  }
+
+  h1 span { color: var(--dark); }
+
+  .subtitle {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 8px;
+    font-weight: 300;
+  }
+
+  .score-bar-wrap {
+    background: var(--sand);
+    border-radius: 4px;
+    height: 8px;
+    margin: 24px 0 8px;
+    overflow: hidden;
+  }
+
+  .score-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green), var(--lime));
+    border-radius: 4px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+    width: 0%;
+  }
+
+  .score-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .score-label strong {
+    color: var(--green);
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 24px;
+    background: var(--sand);
+    padding: 4px;
+    border-radius: 6px;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 8px 4px;
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-align: center;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    background: var(--green);
+    color: var(--lime);
+  }
+
+  /* SECTION */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* QUESTION CARD */
+  .q-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 14px;
+    border-left: 4px solid var(--sand);
+    transition: border-color 0.3s;
+    position: relative;
+  }
+
+  .q-card.answered { border-left-color: var(--lime); }
+  .q-card.red-flag { border-left-color: var(--red); }
+
+  .q-number {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .q-text {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--dark);
+    margin-bottom: 4px;
+    line-height: 1.4;
+  }
+
+  .q-dm {
+    font-size: 13px;
+    color: var(--muted);
+    font-style: italic;
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .opt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    border: 1.5px solid var(--sand);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 400;
+    background: var(--cream);
+    transition: all 0.2s;
+    text-align: left;
+  }
+
+  .opt:hover { border-color: var(--green); background: #fff; }
+
+  .opt.selected-good {
+    background: #EEF5DC;
+    border-color: var(--lime);
+    color: var(--green);
+    font-weight: 500;
+  }
+
+  .opt.selected-bad {
+    background: #FDECEA;
+    border-color: var(--red);
+    color: var(--red);
+    font-weight: 500;
+  }
+
+  .opt.selected-neutral {
+    background: #FEF9E7;
+    border-color: var(--gold);
+    color: #7D6608;
+    font-weight: 500;
+  }
+
+  .opt-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+  }
+
+  .signal-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 2px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  .tag-good { background: #EEF5DC; color: var(--green); }
+  .tag-bad { background: #FDECEA; color: var(--red); }
+  .tag-neutral { background: #FEF9E7; color: #7D6608; }
+
+  /* RESULT CARD */
+  .result-card {
+    border-radius: 10px;
+    padding: 24px;
+    margin-top: 8px;
+    text-align: center;
+    display: none;
+  }
+
+  .result-card.show { display: block; }
+
+  .result-card.hot { background: linear-gradient(135deg, #2D5A27, #3D7A35); color: #fff; }
+  .result-card.warm { background: linear-gradient(135deg, #7D6608, #B8860B); color: #fff; }
+  .result-card.cold { background: linear-gradient(135deg, #7B2D2D, #A93226); color: #fff; }
+
+  .result-emoji { font-size: 40px; margin-bottom: 12px; }
+
+  .result-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .result-desc {
+    font-size: 14px;
+    opacity: 0.85;
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+
+  .result-action {
+    background: rgba(255,255,255,0.15);
+    border-radius: 8px;
+    padding: 16px;
+    font-size: 13px;
+    line-height: 1.7;
+    text-align: left;
+  }
+
+  .result-action strong {
+    display: block;
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: 0.7;
+    margin-bottom: 6px;
+  }
+
+  .reset-btn {
+    width: 100%;
+    margin-top: 16px;
+    padding: 12px;
+    background: rgba(255,255,255,0.2);
+    border: 1.5px solid rgba(255,255,255,0.4);
+    color: #fff;
+    border-radius: 6px;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .reset-btn:hover { background: rgba(255,255,255,0.3); }
+
+  /* SCRIPT SECTION */
+  .script-block {
+    background: #fff;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+
+  .script-block h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--lime);
+    display: inline-block;
+  }
+
+  .msg-bubble {
+    background: var(--cream);
+    border-radius: 0 12px 12px 12px;
+    padding: 12px 16px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--dark);
+    margin-bottom: 10px;
+    border-left: 3px solid var(--lime);
+    position: relative;
+  }
+
+  .msg-bubble .copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: var(--green);
+    color: var(--lime);
+    border: none;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    font-family: 'Syne', sans-serif;
+    letter-spacing: 1px;
+    padding: 3px 8px;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .msg-bubble:hover .copy-btn { opacity: 1; }
+  .msg-bubble.copied { border-left-color: var(--green); }
+
+  .note {
+    font-size: 12px;
+    color: var(--muted);
+    font-style: italic;
+    margin-top: 8px;
+    padding: 8px 12px;
+    background: var(--sand);
+    border-radius: 6px;
+  }
+
+  .flag-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .flag-list li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .flag-list li .icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+  .progress-dots {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--sand);
+    transition: background 0.3s;
+  }
+
+  .dot.done { background: var(--lime); }
+  .dot.current { background: var(--green); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">NOSH7 Sales Tool</div>
+  <h1>Lead <span>Qualifier</span></h1>
+  <p class="subtitle">Score your lead in 2 minutes — DM or call</p>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('qualify')">🎯 Qualify</button>
+  <button class="tab" onclick="switchTab('script')">💬 DM Script</button>
+  <button class="tab" onclick="switchTab('flags')">🚩 Red Flags</button>
+</div>
+
+<!-- QUALIFY TAB -->
+<div class="section active" id="tab-qualify">
+
+  <div class="score-bar-wrap">
+    <div class="score-bar" id="scoreBar"></div>
+  </div>
+  <div class="score-label">
+    <span>Fit Score</span>
+    <strong id="scoreText">0 / 10</strong>
+  </div>
+
+  <div class="progress-dots" id="progressDots"></div>
+
+  <div id="questions"></div>
+
+  <div class="result-card" id="resultCard">
+    <div class="result-emoji" id="resultEmoji"></div>
+    <div class="result-title" id="resultTitle"></div>
+    <div class="result-desc" id="resultDesc"></div>
+    <div class="result-action" id="resultAction"></div>
+    <button class="reset-btn" onclick="resetAll()">↺ Reset & Start Over</button>
+  </div>
+
+</div>
+
+<!-- SCRIPT TAB -->
+<div class="section" id="tab-script">
+
+  <div class="script-block">
+    <h3>Opening Hook</h3>
+    <div class="msg-bubble">
+      Hi [Name] 👋 Saw you're into healthy eating — we run NOSH7, a salad subscription in Ahmedabad delivering fresh meals 6 days a week to Satellite, Prahlad Nagar & Bodakdev. Quick question — are you currently ordering salads/healthy food regularly or trying to start a routine?
+      <button class="copy-btn" onclick="copyMsg(this)">COPY</button>
+    </div>
+    <div class="note">Goal: Get a YES or story. Not selling yet — just opening the door.</div>
+  </div>
+
+  <div class="script-block">
+    <h3>Pain Probe</h3>
+    <div class="msg-bubble">
+      What's the biggest problem with how you eat right now — time, options, consistency, or just knowing what's healthy?
+      <button class="copy-btn" onclick="copyMsg(this)">COPY</button>
+    </div>
+    <div class="note">Listen for: "I keep ordering junk", "I can't cook", "I skip lunch" — these are buying signals.</div>
+  </div>
+
+  <div class="script-block">
+    <h3>Qualifying Close</h3>
+    <div class="msg-bubble">
+      Got it. So if you had a plan where a fresh salad with proper protein + greens showed up at your door daily — no thinking, no prep — would that actually help you stay on track?
+      <button class="copy-btn" onclick="copyMsg(this)">COPY</button>
+    </div>
+    <div class="note">If YES → move to offer. If "maybe" → handle the objection below.</div>
+  </div>
+
+  <div class="script-block">
+    <h3>Handling "Too Expensive"</h3>
+    <div class="msg-bubble">
+      Fair — let me break it down. A monthly plan is ₹XXX which works out to ₹XX per meal. Less than a Zomato order, zero oil, actual greens. You're not paying for food — you're paying to stop making bad choices daily. Does that make sense?
+      <button class="copy-btn" onclick="copyMsg(this)">COPY</button>
+    </div>
+  </div>
+
+  <div class="script-block">
+    <h3>Soft Close</h3>
+    <div class="msg-bubble">
+      We have a weekly trial — 6 salads, no lock-in. Want me to send you the menu and we can start Monday? Takes 2 minutes to set up on WhatsApp.
+      <button class="copy-btn" onclick="copyMsg(this)">COPY</button>
+    </div>
+    <div class="note">Always give a start date + easy next step. "Monday" creates urgency without pressure.</div>
+  </div>
+
+</div>
+
+<!-- FLAGS TAB -->
+<div class="section" id="tab-flags">
+
+  <div class="script-block">
+    <h3>🟢 Green Signals — Close Harder</h3>
+    <ul class="flag-list">
+      <li><span class="icon">✅</span> Already ordering from Zomato/Swiggy daily</li>
+      <li><span class="icon">✅</span> Has a health goal (weight loss, diabetes, fitness)</li>
+      <li><span class="icon">✅</span> Works from home or has a fixed lunch routine</li>
+      <li><span class="icon">✅</span> Mentions "consistency" as a pain point</li>
+      <li><span class="icon">✅</span> Lives in Satellite / PNagar / Bodakdev delivery zone</li>
+      <li><span class="icon">✅</span> Asks about protein, ingredients, or calories</li>
+      <li><span class="icon">✅</span> Has tried meal prep or diet food before</li>
+    </ul>
+  </div>
+
+  <div class="script-block">
+    <h3>🔴 Red Flags — Qualify Out Fast</h3>
+    <ul class="flag-list">
+      <li><span class="icon">🚩</span> "Can I get just one salad sometime?" — No urgency, not a subscriber mindset</li>
+      <li><span class="icon">🚩</span> Outside delivery zone and won't pickup</li>
+      <li><span class="icon">🚩</span> "I'll think about it" with no follow-up question</li>
+      <li><span class="icon">🚩</span> Only wants the cheapest option, keeps negotiating</li>
+      <li><span class="icon">🚩</span> "My wife/husband decides" — no decision authority</li>
+      <li><span class="icon">🚩</span> Ghosts after 2 messages, then reappears — price shopping</li>
+      <li><span class="icon">🚩</span> Compares to home-cooked food price (wrong benchmark)</li>
+    </ul>
+  </div>
+
+  <div class="script-block">
+    <h3>🟡 Warm — Nurture, Don't Force</h3>
+    <ul class="flag-list">
+      <li><span class="icon">⏳</span> "Starting diet next month" — put on 2-week follow-up</li>
+      <li><span class="icon">⏳</span> Interested but price hesitant — offer weekly trial first</li>
+      <li><span class="icon">⏳</span> Asking lots of questions but not committing — send menu + 1 social proof</li>
+      <li><span class="icon">⏳</span> Lives slightly outside zone — note for future expansion</li>
+    </ul>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  {
+    id: 1,
+    text: "Where are they located?",
+    dm: "Quick question — which area in Ahmedabad are you in?",
+    options: [
+      { text: "Satellite / Prahlad Nagar / Bodakdev", score: 2, type: "good" },
+      { text: "Nearby — Vejalpur, Thaltej, SG Highway", score: 1, type: "neutral" },
+      { text: "Far — Navrangpura, Maninagar, etc.", score: 0, type: "bad" },
+    ]
+  },
+  {
+    id: 2,
+    text: "Do they have a health goal?",
+    dm: "Are you working on something specific — weight loss, eating clean, managing sugar levels?",
+    options: [
+      { text: "Yes — specific goal (weight, diabetes, fitness)", score: 2, type: "good" },
+      { text: "General — 'want to eat better'", score: 1, type: "neutral" },
+      { text: "No particular goal / just curious", score: 0, type: "bad" },
+    ]
+  },
+  {
+    id: 3,
+    text: "How are they eating right now?",
+    dm: "What does your current lunch/dinner routine look like — cooking at home, ordering out, or skipping?",
+    options: [
+      { text: "Ordering Zomato / eating outside daily", score: 2, type: "good" },
+      { text: "Home food but wants a healthy addition", score: 1, type: "neutral" },
+      { text: "Cooking healthy already / no problem", score: 0, type: "bad" },
+    ]
+  },
+  {
+    id: 4,
+    text: "What's their biggest pain?",
+    dm: "What's the hardest part about eating healthy for you — time, options, consistency, or knowing what to eat?",
+    options: [
+      { text: "Consistency / time / convenience", score: 2, type: "good" },
+      { text: "Options / variety / boring food", score: 1, type: "neutral" },
+      { text: "Cost / not a real pain point for them", score: 0, type: "bad" },
+    ]
+  },
+  {
+    id: 5,
+    text: "Can they decide and pay now?",
+    dm: "If this is a fit, are you the one who decides — or would you need to check with someone?",
+    options: [
+      { text: "Yes — decides and pays themselves", score: 2, type: "good" },
+      { text: "Needs to check / shared household budget", score: 1, type: "neutral" },
+      { text: "Someone else decides entirely", score: 0, type: "bad" },
+    ]
+  },
+];
+
+let scores = Array(questions.length).fill(null);
+let types = Array(questions.length).fill(null);
+
+function renderQuestions() {
+  const container = document.getElementById('questions');
+  const dots = document.getElementById('progressDots');
+  container.innerHTML = '';
+  dots.innerHTML = '';
+
+  questions.forEach((q, qi) => {
+    const answered = scores[qi] !== null;
+    const isRed = types[qi] === 'bad';
+
+    const card = document.createElement('div');
+    card.className = `q-card${answered ? (isRed ? ' red-flag' : ' answered') : ''}`;
+    card.innerHTML = `
+      <div class="q-number">Q${q.id} of ${questions.length}</div>
+      <div class="q-text">${q.text}</div>
+      <div class="q-dm">💬 "${q.dm}"</div>
+      <div class="options">
+        ${q.options.map((opt, oi) => {
+          let cls = '';
+          if (scores[qi] !== null && q.options[oi].score === scores[qi] && q.options[oi].type === types[qi]) {
+            cls = `selected-${opt.type}`;
+          }
+          return `<button class="opt ${cls}" onclick="selectOption(${qi}, ${opt.score}, '${opt.type}')">
+            <div class="opt-dot">${cls ? '✓' : ''}</div>
+            ${opt.text}
+            <span class="signal-tag tag-${opt.type}">${opt.type === 'good' ? '✅ Hot' : opt.type === 'bad' ? '🚩 Flag' : '⚠️ Warm'}</span>
+          </button>`;
+        }).join('')}
+      </div>
+    `;
+    container.appendChild(card);
+
+    const dot = document.createElement('div');
+    dot.className = `dot${answered ? ' done' : (qi === scores.findIndex(s => s === null) ? ' current' : '')}`;
+    dots.appendChild(dot);
+  });
+}
+
+function selectOption(qi, score, type) {
+  scores[qi] = score;
+  types[qi] = type;
+  renderQuestions();
+  updateScore();
+
+  if (scores.every(s => s !== null)) {
+    showResult();
+  }
+}
+
+function updateScore() {
+  const answered = scores.filter(s => s !== null).length;
+  const total = scores.reduce((a, b) => a + (b || 0), 0);
+  const max = answered * 2;
+  const pct = max > 0 ? Math.round((total / (questions.length * 2)) * 100) : 0;
+  document.getElementById('scoreBar').style.width = pct + '%';
+  document.getElementById('scoreText').textContent = `${total} / ${questions.length * 2}`;
+}
+
+function showResult() {
+  const total = scores.reduce((a, b) => a + b, 0);
+  const redFlags = types.filter(t => t === 'bad').length;
+  const card = document.getElementById('resultCard');
+  card.classList.add('show');
+
+  let tier, emoji, title, desc, action;
+
+  if (total >= 8 && redFlags === 0) {
+    tier = 'hot'; emoji = '🔥'; title = 'HOT LEAD — Close Now';
+    desc = 'Strong fit across location, goal, pain, and decision authority. This person is ready. Every hour you wait, they order Zomato again.';
+    action = `<strong>Next Action</strong>Send the menu + weekly trial offer in the next message. Use a Monday start date. Ask: "Want me to set it up for you right now?"`;
+  } else if (total >= 5 && redFlags <= 1) {
+    tier = 'warm'; emoji = '🌤'; title = 'WARM LEAD — Nurture & Follow Up';
+    desc = 'Good potential but one or two friction points. Don\'t force the close — remove the barrier first, then offer the trial.';
+    action = `<strong>Next Action</strong>Identify the weak point (location? cost? commitment?). Send 1 social proof (review or photo). Follow up in 3 days with: "Still thinking about it? Here\'s what our subscribers say…"`;
+  } else {
+    tier = 'cold'; emoji = '❄️'; title = 'LOW FIT — Don\'t Over-Invest';
+    desc = `${redFlags} red flag(s) detected. Spending more time here has low ROI. Keep it brief, drop them in a broadcast list, and move on.`;
+    action = `<strong>Next Action</strong>Send the menu once, add to broadcast list, and move to the next lead. Don't chase. 1% conversion rule applies — volume is your friend.`;
+  }
+
+  card.className = `result-card show ${tier}`;
+  document.getElementById('resultEmoji').textContent = emoji;
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultDesc').textContent = desc;
+  document.getElementById('resultAction').innerHTML = action;
+
+  card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function resetAll() {
+  scores = Array(questions.length).fill(null);
+  types = Array(questions.length).fill(null);
+  document.getElementById('resultCard').classList.remove('show');
+  document.getElementById('scoreBar').style.width = '0%';
+  document.getElementById('scoreText').textContent = '0 / 10';
+  renderQuestions();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function copyMsg(btn) {
+  const bubble = btn.parentElement;
+  const text = bubble.textContent.trim().replace('COPY', '').trim();
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'DONE ✓';
+    bubble.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'COPY'; bubble.classList.remove('copied'); }, 2000);
+  });
+}
+
+renderQuestions();
+</script>
+</body>
+</html>
